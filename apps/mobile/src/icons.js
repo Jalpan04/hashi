@@ -15,7 +15,8 @@ export const P = {
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   flash: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
   refresh: '<path d="M21 12a9 9 0 00-15.5-6.4L3 8m0-5v5h5M3 12a9 9 0 0015.5 6.4L21 16m0 5v-5h-5"/>',
-  chevronRight: '<path d="M9 18l6-6-6-6"/>'
+  chevronRight: '<path d="M9 18l6-6-6-6"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M7 7h.01M17 7h.01M7 17h.01M17 17h.01"/>'
 };
 
 export function ic(name, size = 22) {

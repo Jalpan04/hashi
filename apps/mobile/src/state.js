@@ -46,6 +46,8 @@ export const S = {
   pairing: {
     status: null,
     isSyncing: false,
+    isPairing: false,
+    isScanning: false,
     syncSummary: null,
     error: null,
     showManual: false,

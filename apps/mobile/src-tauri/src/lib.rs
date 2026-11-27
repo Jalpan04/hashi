@@ -288,7 +288,13 @@ fn pair_with_qr(state: State<'_, AppState>, qr_payload: String) -> Result<String
         b
     } else {
         // Fallback: User typed an IP address, port, or host:port directly into the box!
-        let clean = trimmed.trim_start_matches("http://").trim_start_matches("https://");
+        let clean = trimmed
+            .trim_matches('"')
+            .trim_matches('\'')
+            .trim_matches('`')
+            .trim()
+            .trim_start_matches("http://")
+            .trim_start_matches("https://");
         let (host, port) = if let Some(idx) = clean.find(':') {
             let h = clean[..idx].trim();
             let p: u16 = clean[idx + 1..].trim().parse().unwrap_or(8765);
@@ -331,6 +337,23 @@ fn pair_with_qr(state: State<'_, AppState>, qr_payload: String) -> Result<String
             }
             paired_addr = Some(addr);
             break;
+        }
+    }
+
+    if paired_addr.is_none() {
+        if let Ok((ip, beacon)) = hashi_server::discover_peer(1500) {
+            let disc_addr = format!("{}:{}", ip, beacon.port);
+            if let Ok(res_str) = hashi_server::pair_with_peer(&disc_addr, &device_id, &bundle.secret, "phone") {
+                if let Ok(val) = serde_json::from_str::<serde_json::Value>(&res_str) {
+                    if let Some(s) = val.get("secret").and_then(|v| v.as_str()) {
+                        resolved_secret = s.to_string();
+                    }
+                    if let Some(id) = val.get("device_id").and_then(|v| v.as_str()) {
+                        resolved_peer_id = id.to_string();
+                    }
+                }
+                paired_addr = Some(disc_addr);
+            }
         }
     }
 

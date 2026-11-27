@@ -49,9 +49,34 @@ pub fn send_http_request(
     headers: &[(&str, &str)],
     body: &[u8],
 ) -> Result<HttpResponse, String> {
+    use std::net::ToSocketAddrs;
     let (host, port) = parse_host_port(addr);
-    let mut stream = TcpStream::connect((host.as_str(), port))
-        .map_err(|e| format!("Connection failed to {}:{}: {}", host, port, e))?;
+    let socket_addrs: Vec<std::net::SocketAddr> = (host.as_str(), port)
+        .to_socket_addrs()
+        .map_err(|e| format!("Could not resolve {}:{}: {}", host, port, e))?
+        .collect();
+
+    let mut stream_opt = None;
+    let mut last_err = None;
+    for sa in socket_addrs {
+        match TcpStream::connect_timeout(&sa, Duration::from_secs(3)) {
+            Ok(s) => {
+                stream_opt = Some(s);
+                break;
+            }
+            Err(e) => {
+                last_err = Some(e);
+            }
+        }
+    }
+    let mut stream = stream_opt.ok_or_else(|| {
+        format!(
+            "Connection failed to {}:{}: {}",
+            host,
+            port,
+            last_err.map(|e| e.to_string()).unwrap_or_else(|| "unreachable".into())
+        )
+    })?;
     stream
         .set_read_timeout(Some(Duration::from_secs(15)))
         .map_err(|e| e.to_string())?;

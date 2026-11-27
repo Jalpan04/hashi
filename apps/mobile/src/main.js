@@ -28,6 +28,11 @@ import {
   stopAudioCapture,
 } from './recorder.js';
 import {
+  scanQrImageFile,
+  startLiveScanner,
+  stopLiveScanner,
+} from './qr.js';
+import {
   checkForAppUpdate,
   clearMobilePairing,
   downloadAppUpdate,
@@ -762,15 +767,75 @@ function setupEventListeners() {
       return;
     }
 
+    if (d.action === 'start-qr-scanner') {
+      S.pairing.isScanning = true;
+      S.pairing.error = null;
+      renderActiveSheet();
+      setTimeout(async () => {
+        const video = document.getElementById('qr-video');
+        const canvas = document.getElementById('qr-canvas');
+        if (video && canvas) {
+          await startLiveScanner(
+            video,
+            canvas,
+            async (scannedCode) => {
+              S.pairing.isScanning = false;
+              S.pairing.isPairing = true;
+              renderActiveSheet();
+              try {
+                await pairWithQrPayload(scannedCode);
+              } catch (e) {
+                console.error('QR pairing failed:', e);
+              } finally {
+                S.pairing.isPairing = false;
+                renderActiveSheet();
+                render();
+              }
+            },
+            (err) => {
+              console.warn('Live scanner error, falling back to camera photo input:', err);
+              stopLiveScanner();
+              S.pairing.isScanning = false;
+              renderActiveSheet();
+              const fi = document.getElementById('qr-file-input');
+              if (fi) fi.click();
+            }
+          );
+        }
+      }, 50);
+      return;
+    }
+
+    if (d.action === 'stop-qr-scanner') {
+      stopLiveScanner();
+      S.pairing.isScanning = false;
+      renderActiveSheet();
+      return;
+    }
+
+    if (d.action === 'trigger-qr-file') {
+      const fi = document.getElementById('qr-file-input');
+      if (fi) fi.click();
+      return;
+    }
+
     if (d.action === 'submit-qr-payload') {
       const input = document.getElementById('qr-input');
       const payload = input ? input.value.trim() : '';
-      if (payload) {
-        try {
-          await pairWithQrPayload(payload);
-        } catch (e) {
-          console.error('Pairing failed:', e);
-        }
+      if (!payload) {
+        S.pairing.error = 'Please enter or paste the pairing payload or PC IP address';
+        renderActiveSheet();
+        return;
+      }
+      S.pairing.isPairing = true;
+      S.pairing.error = null;
+      renderActiveSheet();
+      try {
+        await pairWithQrPayload(payload);
+      } catch (e) {
+        console.error('Pairing failed:', e);
+      } finally {
+        S.pairing.isPairing = false;
         renderActiveSheet();
         render();
       }
@@ -795,13 +860,18 @@ function setupEventListeners() {
         renderActiveSheet();
         return;
       }
+      S.pairing.isPairing = true;
+      S.pairing.error = null;
+      renderActiveSheet();
       try {
         await pairManualHost(host, port, secret);
       } catch (e) {
         console.error('Manual pairing failed:', e);
+      } finally {
+        S.pairing.isPairing = false;
+        renderActiveSheet();
+        render();
       }
-      renderActiveSheet();
-      render();
       return;
     }
 
@@ -845,6 +915,24 @@ function setupEventListeners() {
   // File picker fallback for meal photos
   document.addEventListener('change', async (ev) => {
     const target = ev.target;
+    if (target && target.id === 'qr-file-input' && target.files && target.files[0]) {
+      const file = target.files[0];
+      S.pairing.isPairing = true;
+      S.pairing.error = null;
+      renderActiveSheet();
+      try {
+        const decoded = await scanQrImageFile(file);
+        await pairWithQrPayload(decoded);
+      } catch (err) {
+        S.pairing.error = err.message || 'Could not decode QR code from image';
+      } finally {
+        S.pairing.isPairing = false;
+        renderActiveSheet();
+        render();
+      }
+      return;
+    }
+
     if (target && target.id === 'fi' && target.files && target.files[0]) {
       captureMealDraftFields();
       try {

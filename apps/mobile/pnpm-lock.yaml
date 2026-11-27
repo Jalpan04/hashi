@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      jsqr:
+        specifier: ^1.4.0
+        version: 1.4.0
     devDependencies:
       '@tauri-apps/cli':
         specifier: ^2.12.6
@@ -85,6 +89,9 @@ packages:
     engines: {node: '>= 10'}
     hasBin: true
 
+  jsqr@1.4.0:
+    resolution: {integrity: sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==}
+
 snapshots:
 
   '@tauri-apps/cli-darwin-arm64@2.12.6':
@@ -133,3 +140,5 @@ snapshots:
       '@tauri-apps/cli-win32-arm64-msvc': 2.12.6
       '@tauri-apps/cli-win32-ia32-msvc': 2.12.6
       '@tauri-apps/cli-win32-x64-msvc': 2.12.6
+
+  jsqr@1.4.0: {}
