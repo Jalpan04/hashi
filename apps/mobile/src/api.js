@@ -102,12 +102,7 @@ function loadFallback() {
     revisions: [],
     meals: [],
     voices: [],
-    habits: [
-      { id: 'h1', name: 'Read 20 minutes', schedule: 'daily', sort_order: 0, archived: false },
-      { id: 'h2', name: 'Workout', schedule: 'daily', sort_order: 1, archived: false },
-      { id: 'h3', name: 'Drink 2L water', schedule: 'daily', sort_order: 2, archived: false },
-      { id: 'h4', name: 'Meditate', schedule: 'daily', sort_order: 3, archived: false },
-    ],
+    habits: [],
     habit_checks: {},
     books: [],
     reading_logs: [],

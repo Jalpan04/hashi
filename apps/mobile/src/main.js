@@ -787,9 +787,14 @@ function setupEventListeners() {
       const hostInput = document.getElementById('man-host');
       const portInput = document.getElementById('man-port');
       const secretInput = document.getElementById('man-secret');
-      const host = hostInput ? hostInput.value.trim() : '10.71.162.203';
-      const port = portInput ? parseInt(portInput.value.trim(), 10) || 8765 : 8765;
+      const host = hostInput ? hostInput.value.trim() : '';
+      const port = portInput && portInput.value.trim() ? parseInt(portInput.value.trim(), 10) : 8765;
       const secret = secretInput ? secretInput.value.trim() : '';
+      if (!host) {
+        S.pairing.error = 'Please enter your PC IP address';
+        renderActiveSheet();
+        return;
+      }
       try {
         await pairManualHost(host, port, secret);
       } catch (e) {

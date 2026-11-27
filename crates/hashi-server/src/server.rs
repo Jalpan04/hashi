@@ -247,11 +247,13 @@ p { color: #8E95A5; font-size: 13px; line-height: 1.5; margin: 0 0 20px; }
 
     // 2c. OTA Update check (GET /update/check) - no auth required, LAN only
     if req.method == "GET" && req.path == "/update/check" {
-        let candidate_paths = [
+        let mut candidate_paths = vec![
             std::path::PathBuf::from("hashi-mobile-arm64-debug.apk"),
-            std::path::PathBuf::from("d:/python projects/hashi/hashi-mobile-arm64-debug.apk"),
             std::path::PathBuf::from("apps/mobile/src-tauri/gen/android/app/build/outputs/apk/arm64/debug/app-arm64-debug.apk"),
         ];
+        if let Some(dir) = apk_dir {
+            candidate_paths.insert(0, dir.join("hashi-mobile-arm64-debug.apk"));
+        }
         let found = candidate_paths.into_iter().find(|p| p.exists());
         if let Some(apk_path) = found {
             let meta = std::fs::metadata(&apk_path).ok();
@@ -277,11 +279,13 @@ p { color: #8E95A5; font-size: 13px; line-height: 1.5; margin: 0 0 20px; }
 
     // 2d. OTA APK download (GET /update/apk) - no auth required, LAN only
     if req.method == "GET" && (req.path == "/update/apk" || req.path == "/update/apk/") {
-        let candidate_paths = [
+        let mut candidate_paths = vec![
             std::path::PathBuf::from("hashi-mobile-arm64-debug.apk"),
-            std::path::PathBuf::from("d:/python projects/hashi/hashi-mobile-arm64-debug.apk"),
             std::path::PathBuf::from("apps/mobile/src-tauri/gen/android/app/build/outputs/apk/arm64/debug/app-arm64-debug.apk"),
         ];
+        if let Some(dir) = apk_dir {
+            candidate_paths.insert(0, dir.join("hashi-mobile-arm64-debug.apk"));
+        }
         let found = candidate_paths.into_iter().find(|p| p.exists());
         if let Some(apk_path) = found {
             match std::fs::read(&apk_path) {

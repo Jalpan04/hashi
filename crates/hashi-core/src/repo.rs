@@ -2137,14 +2137,6 @@ impl Database {
     }
 
     pub fn seed_defaults_if_empty(&self) -> CoreResult<()> {
-        let habit_count: i64 = self
-            .conn
-            .query_row("SELECT COUNT(*) FROM habits", [], |r| r.get(0))?;
-        if habit_count == 0 {
-            for name in ["Read 20 minutes", "Workout", "Drink 2L water", "Meditate"] {
-                self.create_habit(name)?;
-            }
-        }
         Ok(())
     }
 

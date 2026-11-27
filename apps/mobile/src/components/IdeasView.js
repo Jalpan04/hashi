@@ -32,21 +32,22 @@ function renderIdeaRow(idea) {
 }
 
 export function renderIdeasView() {
-  const baseTags = ['all', 'dev', 'poetry', 'film', 'general'];
   const extraTags = new Set();
   for (const i of S.ideas) {
     for (const t of i.tags || []) {
-      if (!baseTags.includes(t)) extraTags.add(t);
+      if (t) extraTags.add(t);
     }
   }
-  const allTags = [...baseTags, ...Array.from(extraTags)];
+  const allTags = ['all', ...Array.from(extraTags)];
 
-  const tagChips = allTags
-    .map((t) => {
-      const label = t === 'all' ? 'All' : t;
-      return `<button class="chip ${S.ideasTag === t ? 'on' : ''}" data-idea-filter-tag="${esc(t)}">${esc(label)}</button>`;
-    })
-    .join('');
+  const tagChips = allTags.length > 1
+    ? allTags
+        .map((t) => {
+          const label = t === 'all' ? 'All' : t;
+          return `<button class="chip ${S.ideasTag === t ? 'on' : ''}" data-idea-filter-tag="${esc(t)}">${esc(label)}</button>`;
+        })
+        .join('')
+    : '';
 
   const listHtml = S.ideas.length
     ? `<div class="list">${S.ideas.map(renderIdeaRow).join('')}</div>`

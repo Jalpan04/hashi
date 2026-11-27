@@ -88,10 +88,6 @@ export function getSelectedDateString() {
 
 export async function refreshState() {
   if (!api.isTauri()) {
-    // If running in browser preview without Tauri backend, use cached or mock entries
-    if (S.entries.length === 0) {
-      seedMockState();
-    }
     return;
   }
 

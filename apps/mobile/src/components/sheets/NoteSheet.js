@@ -16,15 +16,16 @@ export function renderNoteSheet({
   revisions,
   confirmDelete,
 }) {
-  const baseTags = ['dev', 'poetry', 'film', 'general'];
-  const allTags = Array.from(new Set([...baseTags, ...(selectedTags || [])]));
+  const allTags = Array.from(new Set(selectedTags || []));
 
-  const tagsHtml = allTags
-    .map((t) => {
-      const on = (selectedTags || []).includes(t) ? 'on' : '';
-      return `<button class="chip ${on}" data-note-tag="${esc(t)}">${esc(t)}</button>`;
-    })
-    .join('');
+  const tagsHtml = allTags.length
+    ? allTags
+        .map((t) => {
+          const on = (selectedTags || []).includes(t) ? 'on' : '';
+          return `<button class="chip ${on}" data-note-tag="${esc(t)}">${esc(t)}</button>`;
+        })
+        .join('')
+    : '';
 
   let historyPanel = '';
   if (editingIdeaId && showHistory) {

@@ -294,9 +294,7 @@ fn pair_with_qr(state: State<'_, AppState>, qr_payload: String) -> Result<String
             let p: u16 = clean[idx + 1..].trim().parse().unwrap_or(8765);
             (h.to_string(), p)
         } else if clean.chars().all(|c| c.is_ascii_digit()) && !clean.is_empty() {
-            // User typed a port number like "8942" or "8765"
-            let p: u16 = clean.parse().unwrap_or(8765);
-            ("10.71.162.203".to_string(), p)
+            return Err("Please enter the PC IP address or paste the full pairing bundle".into());
         } else if !clean.is_empty() {
             (clean.to_string(), 8765)
         } else {
@@ -308,7 +306,7 @@ fn pair_with_qr(state: State<'_, AppState>, qr_payload: String) -> Result<String
             role: "pc".to_string(),
             secret: String::new(),
             port,
-            host_ips: vec![host, "10.71.162.203".to_string(), "192.168.43.1".to_string()],
+            host_ips: vec![host],
             created_at: String::new(),
         }
     };
@@ -420,7 +418,7 @@ fn discover_and_sync(state: State<'_, AppState>) -> Result<SyncSummary, String> 
     } else if let Some(addr) = saved_peer_addr {
         addr
     } else {
-        "192.168.43.1:8765".to_string()
+        return Err("No peer address saved and no PC server found via auto-discovery".into());
     };
 
     let db = state.db.lock().map_err(|e| e.to_string())?;
@@ -520,7 +518,6 @@ pub fn run() {
 
             let db = Database::open(&db_path, &media_dir, device_id)
                 .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
-            let _ = db.seed_defaults_if_empty();
 
             app.manage(AppState { db: Mutex::new(db) });
             Ok(())
