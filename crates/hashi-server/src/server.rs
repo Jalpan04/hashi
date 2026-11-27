@@ -64,7 +64,7 @@ fn send_response(mut stream: &TcpStream, status: &str, content_type: &str, body:
 }
 
 fn parse_request(stream: &mut TcpStream) -> Result<HttpRequest, String> {
-    let mut reader = BufReader::new(stream);
+    let mut reader = BufReader::new(&mut *stream);
     let mut request_line = String::new();
     reader
         .read_line(&mut request_line)
@@ -102,6 +102,12 @@ fn parse_request(stream: &mut TcpStream) -> Result<HttpRequest, String> {
             }
             headers.push((k, v));
         }
+    }
+
+    let has_expect_100 = headers.iter().any(|(k, v)| k.eq_ignore_ascii_case("expect") && v.eq_ignore_ascii_case("100-continue"));
+    if has_expect_100 {
+        let _ = reader.get_mut().write_all(b"HTTP/1.1 100 Continue\r\n\r\n");
+        let _ = reader.get_mut().flush();
     }
 
     let mut body = vec![0u8; content_length];

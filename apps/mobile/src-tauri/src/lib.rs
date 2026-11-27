@@ -323,27 +323,12 @@ fn pair_with_qr(state: State<'_, AppState>, qr_payload: String) -> Result<String
     let mut paired_addr = None;
     let mut resolved_secret = bundle.secret.clone();
     let mut resolved_peer_id = bundle.device_id.clone();
+    let mut last_err = String::new();
 
     for host in &bundle.host_ips {
         let addr = format!("{}:{}", host, bundle.port);
-        if let Ok(res_str) = hashi_server::pair_with_peer(&addr, &device_id, &bundle.secret, "phone") {
-            if let Ok(val) = serde_json::from_str::<serde_json::Value>(&res_str) {
-                if let Some(s) = val.get("secret").and_then(|v| v.as_str()) {
-                    resolved_secret = s.to_string();
-                }
-                if let Some(id) = val.get("device_id").and_then(|v| v.as_str()) {
-                    resolved_peer_id = id.to_string();
-                }
-            }
-            paired_addr = Some(addr);
-            break;
-        }
-    }
-
-    if paired_addr.is_none() {
-        if let Ok((ip, beacon)) = hashi_server::discover_peer(1500) {
-            let disc_addr = format!("{}:{}", ip, beacon.port);
-            if let Ok(res_str) = hashi_server::pair_with_peer(&disc_addr, &device_id, &bundle.secret, "phone") {
+        match hashi_server::pair_with_peer(&addr, &device_id, &bundle.secret, "phone") {
+            Ok(res_str) => {
                 if let Ok(val) = serde_json::from_str::<serde_json::Value>(&res_str) {
                     if let Some(s) = val.get("secret").and_then(|v| v.as_str()) {
                         resolved_secret = s.to_string();
@@ -352,31 +337,63 @@ fn pair_with_qr(state: State<'_, AppState>, qr_payload: String) -> Result<String
                         resolved_peer_id = id.to_string();
                     }
                 }
-                paired_addr = Some(disc_addr);
+                paired_addr = Some(addr);
+                break;
+            }
+            Err(e) => {
+                last_err = format!("{} -> {}", addr, e);
+            }
+        }
+    }
+
+    if paired_addr.is_none() {
+        if let Ok((ip, beacon)) = hashi_server::discover_peer(2000) {
+            let disc_addr = format!("{}:{}", ip, beacon.port);
+            match hashi_server::pair_with_peer(&disc_addr, &device_id, &bundle.secret, "phone") {
+                Ok(res_str) => {
+                    if let Ok(val) = serde_json::from_str::<serde_json::Value>(&res_str) {
+                        if let Some(s) = val.get("secret").and_then(|v| v.as_str()) {
+                            resolved_secret = s.to_string();
+                        }
+                        if let Some(id) = val.get("device_id").and_then(|v| v.as_str()) {
+                            resolved_peer_id = id.to_string();
+                        }
+                    }
+                    paired_addr = Some(disc_addr);
+                }
+                Err(e) => {
+                    last_err = format!("{} -> {}", disc_addr, e);
+                }
             }
         }
     }
 
     if paired_addr.is_none() {
         let gw_addr = format!("192.168.43.1:{}", bundle.port);
-        if let Ok(res_str) = hashi_server::pair_with_peer(&gw_addr, &device_id, &bundle.secret, "phone") {
-            if let Ok(val) = serde_json::from_str::<serde_json::Value>(&res_str) {
-                if let Some(s) = val.get("secret").and_then(|v| v.as_str()) {
-                    resolved_secret = s.to_string();
+        match hashi_server::pair_with_peer(&gw_addr, &device_id, &bundle.secret, "phone") {
+            Ok(res_str) => {
+                if let Ok(val) = serde_json::from_str::<serde_json::Value>(&res_str) {
+                    if let Some(s) = val.get("secret").and_then(|v| v.as_str()) {
+                        resolved_secret = s.to_string();
+                    }
+                    if let Some(id) = val.get("device_id").and_then(|v| v.as_str()) {
+                        resolved_peer_id = id.to_string();
+                    }
                 }
-                if let Some(id) = val.get("device_id").and_then(|v| v.as_str()) {
-                    resolved_peer_id = id.to_string();
+                paired_addr = Some(gw_addr);
+            }
+            Err(e) => {
+                if last_err.is_empty() {
+                    last_err = format!("{} -> {}", gw_addr, e);
                 }
             }
-            paired_addr = Some(gw_addr);
         }
     }
 
     let final_addr = paired_addr.ok_or_else(|| {
         format!(
-            "Could not connect to PC at {} (port {}). Ensure PC server is running.",
-            bundle.host_ips.join(", "),
-            bundle.port
+            "Could not connect to PC. Last error: {}",
+            last_err
         )
     })?;
 
