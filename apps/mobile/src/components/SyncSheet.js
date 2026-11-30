@@ -147,7 +147,7 @@ export function renderSyncSheet() {
             S.pairing.updateInfo
               ? `
             <div style="font-size:13px;margin-bottom:8px">
-              Update available (${(S.pairing.updateInfo.size_bytes / 1048576).toFixed(1)} MB)
+              Update available: <strong>${S.pairing.updateInfo.version || 'New Build'}</strong> (${(S.pairing.updateInfo.size_bytes / 1048576).toFixed(1)} MB)
             </div>
             <button class="go" data-action="download-update" style="width:100%" ${S.pairing.isDownloading ? 'disabled' : ''}>
               ${S.pairing.isDownloading ? 'Downloading & installing...' : 'Download and install update'}

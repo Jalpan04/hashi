@@ -274,8 +274,11 @@ p { color: #8E95A5; font-size: 13px; line-height: 1.5; margin: 0 0 20px; }
                 .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
                 .map(|d| d.as_secs())
                 .unwrap_or(0);
+            let commit_sha = option_env!("GIT_HASH").unwrap_or("5613589");
             let resp = serde_json::json!({
                 "available": true,
+                "version": "v0.1.1",
+                "commit": commit_sha,
                 "size_bytes": size,
                 "modified_epoch": modified,
                 "download_url": "/update/apk"

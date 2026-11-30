@@ -65,7 +65,7 @@ export function renderSettingsSheet() {
       </div>
 
       <div class="mono" style="text-align:center;margin:16px 0 24px">
-        Hashi · Local-first personal capture · v0.1.0
+        Hashi · Local-first personal capture · v0.1.1 (build 5613589)
       </div>
     </div>
   `;
