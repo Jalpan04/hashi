@@ -453,10 +453,10 @@ fn discover_and_sync(state: State<'_, AppState>) -> Result<SyncSummary, String> 
         (s, status.peer_address)
     };
 
-    let target_addr = if let Ok((ip, beacon)) = hashi_server::discover_peer(1500) {
+    let target_addr = if let Some(ref addr) = saved_peer_addr {
+        addr.clone()
+    } else if let Ok((ip, beacon)) = hashi_server::discover_peer(1500) {
         format!("{}:{}", ip, beacon.port)
-    } else if let Some(addr) = saved_peer_addr {
-        addr
     } else {
         return Err("No peer address saved and no PC server found via auto-discovery".into());
     };

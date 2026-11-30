@@ -58,6 +58,31 @@ button {
   border: 0;
   cursor: pointer;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1), opacity 0.08s ease, filter 0.08s ease;
+}
+
+/* Global Tactile Press & Haptic Animations */
+button:active:not(:disabled),
+.go:active:not(:disabled),
+.ghost:active:not(:disabled),
+[data-action]:active:not(:disabled),
+[data-t]:active,
+[data-s]:active,
+[data-sub]:active,
+.chip:active,
+.tile:active,
+.av:active {
+  transform: scale(0.95) !important;
+  opacity: 0.8 !important;
+  filter: brightness(0.9) !important;
+}
+
+button:disabled, .go:disabled, .ghost:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
 }
 
 .mono {

@@ -269,6 +269,13 @@ async function finishVoiceRecording() {
 }
 
 function setupEventListeners() {
+  document.addEventListener('pointerdown', (ev) => {
+    const el = ev.target && ev.target.closest('button, .go, .ghost, [data-action], [data-t], [data-s], [data-sub], .row, .chip, .av, .tile');
+    if (el && navigator.vibrate) {
+      try { navigator.vibrate(12); } catch (_) {}
+    }
+  }, { passive: true });
+
   document.addEventListener('click', async (ev) => {
     const target = ev.target;
     if (!target) return;
@@ -757,13 +764,25 @@ function setupEventListeners() {
     }
 
     if (d.action === 'sync-now') {
-      try {
-        await triggerMobileSync();
-      } catch (e) {
-        console.error('Sync failed:', e);
+      if (S.pairing.isSyncing) return;
+      S.pairing.isSyncing = true;
+      S.pairing.error = null;
+      if (navigator.vibrate) {
+        try { navigator.vibrate([15, 30, 15]); } catch (_) {}
       }
       renderActiveSheet();
-      render();
+      try {
+        await triggerMobileSync();
+        if (navigator.vibrate) {
+          try { navigator.vibrate(25); } catch (_) {}
+        }
+      } catch (e) {
+        console.error('Sync failed:', e);
+      } finally {
+        S.pairing.isSyncing = false;
+        renderActiveSheet();
+        render();
+      }
       return;
     }
 
