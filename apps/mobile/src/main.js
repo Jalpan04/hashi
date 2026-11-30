@@ -123,24 +123,11 @@ export function render() {
   renderActiveSheet();
 }
 
-function renderActiveSheet() {
-  const existing = document.getElementById('sh');
-  if (existing) existing.remove();
-
-  if (!activeSheet) {
-    stopViewfinder();
-    return;
-  }
-
-  const appEl = document.getElementById('app');
-  if (!appEl) return;
-
-  const wrapper = document.createElement('div');
-  let sheetHtml = '';
-
+function getActiveSheetHtml() {
+  if (!activeSheet) return '';
   switch (activeSheet) {
     case 'meal':
-      sheetHtml = renderMealSheet({
+      return renderMealSheet({
         capturedPhoto: capturedMealPhoto,
         selectedType: currentMealType,
         flashMode,
@@ -148,9 +135,8 @@ function renderActiveSheet() {
         noteValue: mealNoteDraft,
         kcalValue: mealKcalDraft,
       });
-      break;
     case 'voice':
-      sheetHtml = renderVoiceSheet({
+      return renderVoiceSheet({
         recording: isRecording,
         sec: recordSec,
         maxSec: recordMaxSec,
@@ -159,9 +145,8 @@ function renderActiveSheet() {
         isPlayingPreview,
         micNotice,
       });
-      break;
     case 'note':
-      sheetHtml = renderNoteSheet({
+      return renderNoteSheet({
         editingIdeaId,
         titleValue: noteTitleDraft,
         textValue: noteTextDraft,
@@ -170,27 +155,56 @@ function renderActiveSheet() {
         revisions: ideaRevisions,
         confirmDelete: confirmDeleteIdea,
       });
-      break;
     case 'habit':
-      sheetHtml = renderHabitSheet({
+      return renderHabitSheet({
         segment: activeHabitSegment,
         editingHabits,
         selectedBookId,
         addingBook,
         workoutPreset: activeWorkoutPreset,
       });
-      break;
     case 'sync':
-      sheetHtml = renderSyncSheet();
-      break;
+      return renderSyncSheet();
     case 'settings':
-      sheetHtml = renderSettingsSheet();
-      break;
+      return renderSettingsSheet();
+  }
+  return '';
+}
+
+function renderActiveSheet() {
+  const existing = document.getElementById('sh');
+
+  if (!activeSheet) {
+    if (existing) existing.remove();
+    stopViewfinder();
+    return;
   }
 
+  const sheetHtml = getActiveSheetHtml();
+  if (!sheetHtml) {
+    if (existing) existing.remove();
+    stopViewfinder();
+    return;
+  }
+
+  const wrapper = document.createElement('div');
   wrapper.innerHTML = sheetHtml;
-  const sheetEl = wrapper.firstElementChild;
-  if (sheetEl) appEl.appendChild(sheetEl);
+  const newSheetEl = wrapper.firstElementChild;
+  if (!newSheetEl) return;
+
+  if (existing && existing.dataset.sheetType === activeSheet) {
+    // Sheet of same type already open: update in-place without re-triggering slideUp animation or jitter
+    const scrollTop = existing.scrollTop;
+    existing.innerHTML = newSheetEl.innerHTML;
+    existing.scrollTop = scrollTop;
+  } else {
+    // First time opening or switching sheets: animate entrance
+    if (existing) existing.remove();
+    const appEl = document.getElementById('app');
+    if (!appEl) return;
+    newSheetEl.dataset.sheetType = activeSheet;
+    appEl.appendChild(newSheetEl);
+  }
 
   // Start live camera viewfinder when Meal sheet opens without a captured photo
   if (activeSheet === 'meal' && !capturedMealPhoto) {
