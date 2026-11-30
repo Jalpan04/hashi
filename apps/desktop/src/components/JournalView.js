@@ -36,9 +36,10 @@ export function renderJournalView(filteredEntries, composerHtml) {
                     <span class="mono">0:${String(e.dur || 0).padStart(2, '0')}</span>
                   </div>
                   ${ptsHtml}
-                  <div style="display:flex;gap:12px;margin-top:12px">
+                  <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
                     <button class="ghost" style="padding:0;font-size:12px" data-action="edit-transcript">Edit transcript</button>
                     <button class="ghost" style="padding:0;font-size:12px" data-action="open-folder">${ic('folder', 13)} Open in folder</button>
+                    <button class="ghost" style="padding:0;font-size:12px;color:#EF4444;margin-left:auto" data-delete-voice="${e.id}">Delete</button>
                   </div>
                 </div>
               </div>

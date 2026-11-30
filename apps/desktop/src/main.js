@@ -16,6 +16,7 @@ import {
   addMeal,
   clearDesktopPairing,
   loadLocalSettings,
+  loadPairingInfo,
   moveIdeaStatus,
   refreshState,
   S,
@@ -108,7 +109,7 @@ function setupEventListeners() {
     if (!target) return;
 
     const x = target.closest(
-      '[data-c],[data-t],[data-s],[data-h],[data-p],[data-e],[data-filter],[data-theme-val],[data-action],[data-meal-id],[data-move-id],[data-delete-idea],#ph,#rc,#pv,#nx'
+      '[data-c],[data-t],[data-s],[data-h],[data-p],[data-e],[data-filter],[data-theme-val],[data-action],[data-meal-id],[data-move-id],[data-delete-idea],[data-delete-voice],#ph,#rc,#pv,#nx'
     );
 
     if (!x) {
@@ -194,14 +195,10 @@ function setupEventListeners() {
         });
       } else if (comp === 'voice') {
         if (!recordSec) return;
-        // Mock voice save on desktop
-        S.entries.unshift({
-          id: 'v-' + Date.now(),
-          type: 'voice',
-          text: 'Voice note recorded on desktop',
-          t: Date.now(),
-          dur: recordSec,
-          status: 'processed'
+        await addIdea({
+          title: 'Voice note',
+          raw_text: `Voice note (${recordSec}s) recorded on desktop`,
+          tags: ['voice']
         });
       }
       doneComposer();
@@ -216,6 +213,25 @@ function setupEventListeners() {
         S.entries = S.entries.filter((e) => e.id !== d.deleteIdea);
       }
       render();
+    } else if (d.deleteVoice) {
+      if (api.isTauri()) {
+        await api.deleteVoiceJournal(d.deleteVoice);
+        await refreshState();
+      } else {
+        S.entries = S.entries.filter((e) => e.id !== d.deleteVoice);
+      }
+      render();
+    } else if (d.action === 'delete-meal') {
+      if (selectedMeal) {
+        if (api.isTauri()) {
+          await api.deleteMeal(selectedMeal.id);
+          await refreshState();
+        } else {
+          S.entries = S.entries.filter((e) => e.id !== selectedMeal.id);
+        }
+        selectedMeal = null;
+        render();
+      }
     } else if (d.action === 'toggle-ideas-mode') {
       S.ideasViewMode = d.mode;
       saveLocalSettings();
@@ -274,8 +290,12 @@ function setupEventListeners() {
     } else if (d.action === 'copy-qr-bundle') {
       const payload = decodeURIComponent(d.payload || '');
       if (payload && navigator.clipboard) {
-        navigator.clipboard.writeText(payload);
-        alert('Pairing payload copied to clipboard.');
+        await navigator.clipboard.writeText(payload);
+        const prevText = x.textContent;
+        x.textContent = 'Copied!';
+        setTimeout(() => {
+          if (x.isConnected) x.textContent = prevText;
+        }, 1500);
       }
     } else if (d.themeVal) {
       S.theme = d.themeVal;
@@ -318,6 +338,17 @@ export async function init() {
 
   await refreshState();
   render();
+
+  // Periodically refresh Desktop UI so items pushed from Phone appear automatically
+  setInterval(async () => {
+    const activeTag = document.activeElement?.tagName;
+    if (comp || activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+      return;
+    }
+    await loadPairingInfo();
+    await refreshState();
+    render();
+  }, 4000);
 }
 
 if (document.readyState === 'loading') {

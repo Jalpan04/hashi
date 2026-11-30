@@ -22,21 +22,24 @@ export function renderSettingsSheet() {
       <div class="card">
         <div class="lbl">Pairing</div>
         <p style="margin:4px 0 12px;font-size:13px;color:var(--mu)">
-          Not paired yet. Pair over your hotspot in Phase 4.
+          ${
+            S.pairing.status?.is_paired
+              ? `Paired with ${S.pairing.status.peer_device_id || 'PC'} (${S.pairing.status.peer_address || 'LAN'}).`
+              : 'Not paired yet. Pair over Wi-Fi or hotspot with your PC.'
+          }
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="chip on" data-action="scan-qr">Scan QR</button>
-          <button class="chip" data-action="manual-ip">Manual IP</button>
-          <button class="chip" data-action="forget-pc">Forget PC</button>
+          <button class="chip on" data-action="open-sync-qr">Scan QR</button>
+          <button class="chip" data-action="open-sync-manual">Manual IP</button>
+          ${S.pairing.status?.is_paired ? '<button class="chip" data-action="clear-mobile-pairing">Forget PC</button>' : ''}
         </div>
       </div>
 
       <div class="card">
         <div class="lbl">Health Connect</div>
         <p style="margin:4px 0 10px;font-size:13px;color:var(--mu)">
-          Read-only metrics (steps, sleep, heart rate, exercise). Connected in Phase 6.
+          Read-only metrics (steps, sleep, heart rate, exercise).
         </p>
-        <button class="chip" data-action="manage-hc-perms">Manage permissions</button>
       </div>
 
       <div class="card">
@@ -44,7 +47,7 @@ export function renderSettingsSheet() {
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div>
             <div style="font-weight:500">App lock for Private</div>
-            <div class="mono">SQLCipher encryption enabled in Phase 7</div>
+            <div class="mono">Encrypted local storage (coming soon)</div>
           </div>
         </div>
       </div>

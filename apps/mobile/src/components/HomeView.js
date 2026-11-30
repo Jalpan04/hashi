@@ -19,20 +19,22 @@ function renderRow(e) {
   const timeStr = formatLocalTime(e.timestamp, e.tz_offset_minutes);
 
   let expandedBody = '';
+  const deleteBtn = `<div style="margin-top:8px"><button class="ghost" style="padding:4px 10px;font-size:12px;color:#EF4444;border-color:rgba(239,68,68,0.35)" data-delete-kind="${esc(e.kind)}" data-delete-id="${esc(e.id)}">Delete</button></div>`;
+
   if (e.kind === 'meal') {
     const thumb = e.thumbnail_b64
       ? `<img src="${e.thumbnail_b64}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;margin-top:8px;display:block">`
       : '';
     const macroText = e.kcal ? `${e.kcal} kcal` : 'Waiting for tonight';
-    expandedBody = `<div class="row-detail">${thumb}<span class="mono">${esc(macroText)}</span></div>`;
+    expandedBody = `<div class="row-detail">${thumb}<span class="mono">${esc(macroText)}</span>${deleteBtn}</div>`;
   } else if (e.kind === 'voice') {
     const dur = e.duration_seconds ? `0:${String(e.duration_seconds).padStart(2, '0')}` : '';
     const bullets = e.summary_bullets?.length
       ? `<ul class="tk">${e.summary_bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
       : `<span class="mono">Waiting for tonight${dur ? ' · ' + dur : ''}</span>`;
-    expandedBody = `<div class="row-detail">${bullets}</div>`;
+    expandedBody = `<div class="row-detail">${bullets}${deleteBtn}</div>`;
   } else {
-    expandedBody = `<div class="row-detail"><span class="mono">${esc(e.detail)}</span></div>`;
+    expandedBody = `<div class="row-detail"><span class="mono">${esc(e.detail)}</span>${deleteBtn}</div>`;
   }
 
   return `

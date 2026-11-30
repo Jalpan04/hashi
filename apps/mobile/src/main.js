@@ -295,7 +295,7 @@ function setupEventListeners() {
     if (!target) return;
 
     const x = target.closest(
-      '[data-c],[data-t],[data-s],[data-habit-id],[data-sheet],[data-action],[data-meal-type],[data-hseg],[data-workout-preset],[data-reading-add],[data-theme-val],[data-note-tag],[data-idea-filter-tag],[data-open-idea],[data-select-book],[data-jday],#shutter-btn,#retake-photo,#toggle-flash,#pick-photo-file,#rc,#keep-going-btn,#preview-play,.row'
+      '[data-c],[data-t],[data-s],[data-habit-id],[data-sheet],[data-action],[data-meal-type],[data-hseg],[data-workout-preset],[data-reading-add],[data-theme-val],[data-note-tag],[data-idea-filter-tag],[data-open-idea],[data-select-book],[data-jday],[data-delete-id],#shutter-btn,#retake-photo,#toggle-flash,#pick-photo-file,#rc,#keep-going-btn,#preview-play,.row'
     );
     if (!x) return;
 
@@ -928,6 +928,38 @@ function setupEventListeners() {
       return;
     }
 
+    if (d.deleteId && d.deleteKind) {
+      ev.stopPropagation();
+      try {
+        if (d.deleteKind === 'meal') {
+          await api.deleteMeal(d.deleteId);
+        } else if (d.deleteKind === 'voice') {
+          await api.deleteVoiceJournal(d.deleteId);
+        } else if (d.deleteKind === 'note') {
+          await api.deleteIdea(d.deleteId);
+        }
+        await refreshAll();
+        render();
+      } catch (e) {
+        console.error('Delete failed:', e);
+      }
+      return;
+    }
+
+    if (d.action === 'open-sync-qr') {
+      activeSheet = 'sync';
+      S.pairing.showManual = false;
+      renderActiveSheet();
+      return;
+    }
+
+    if (d.action === 'open-sync-manual') {
+      activeSheet = 'sync';
+      S.pairing.showManual = true;
+      renderActiveSheet();
+      return;
+    }
+
     if (d.action === 'clear-mobile-pairing') {
       try {
         await clearMobilePairing();
@@ -1012,6 +1044,19 @@ async function init() {
   setupEventListeners();
   await refreshAll();
   render();
+
+  // Auto-sync quietly on launch and periodically when paired (LocalSend-style persistent connection)
+  const autoSync = async () => {
+    if (S.pairing.status?.is_paired && !S.pairing.isSyncing) {
+      try {
+        await triggerMobileSync();
+        render();
+        if (activeSheet === 'sync') renderActiveSheet();
+      } catch (_) {}
+    }
+  };
+  autoSync();
+  setInterval(autoSync, 15000);
 }
 
 window.addEventListener('DOMContentLoaded', init);

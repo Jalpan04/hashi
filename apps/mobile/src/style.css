@@ -135,11 +135,17 @@ h1 {
   flex: 1;
   overflow-y: auto;
   padding: 8px 20px 24px;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.35) transparent;
 }
 
 #view::-webkit-scrollbar {
-  display: none;
+  width: 5px;
+}
+
+#view::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.35);
+  border-radius: 5px;
 }
 
 .grid {

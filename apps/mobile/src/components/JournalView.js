@@ -56,7 +56,10 @@ export function renderJournalView() {
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <span style="font-weight:500">${timeStr}</span>
-                <span class="mono">${durStr}</span>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span class="mono">${durStr}</span>
+                  <button class="ghost" style="padding:2px 6px;font-size:11px;color:#EF4444" data-delete-kind="voice" data-delete-id="${esc(e.id)}" aria-label="Delete">${ic('x', 13)}</button>
+                </div>
               </div>
               ${bodyHtml}
               <div style="margin-top:12px">

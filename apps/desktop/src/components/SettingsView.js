@@ -7,6 +7,15 @@ export function renderSettingsView() {
   const status = S.pairing?.status;
 
   const qrPayload = bundle ? JSON.stringify(bundle) : '';
+  let qrSvgHtml = '';
+  if (qrPayload && typeof window !== 'undefined' && typeof window.qrcode === 'function') {
+    try {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(qrPayload);
+      qr.make();
+      qrSvgHtml = qr.createSvgTag({ cellSize: 3, margin: 4, scalable: true });
+    } catch (_) {}
+  }
 
   return `
     <div class="narrow2">
@@ -39,26 +48,8 @@ export function renderSettingsView() {
         `
             : `
           <div style="display:flex;gap:24px;align-items:center;margin-top:12px">
-            <div class="qr-box">
-              <svg width="140" height="140" viewBox="0 0 140 140" fill="none">
-                <rect x="0" y="0" width="140" height="140" fill="#FFFFFF"/>
-                <rect x="10" y="10" width="35" height="35" rx="4" fill="#000000"/>
-                <rect x="15" y="15" width="25" height="25" rx="2" fill="#FFFFFF"/>
-                <rect x="20" y="20" width="15" height="15" fill="#000000"/>
-                <rect x="95" y="10" width="35" height="35" rx="4" fill="#000000"/>
-                <rect x="100" y="15" width="25" height="25" rx="2" fill="#FFFFFF"/>
-                <rect x="105" y="20" width="15" height="15" fill="#000000"/>
-                <rect x="10" y="95" width="35" height="35" rx="4" fill="#000000"/>
-                <rect x="15" y="100" width="25" height="25" rx="2" fill="#FFFFFF"/>
-                <rect x="20" y="105" width="15" height="15" fill="#000000"/>
-                <rect x="55" y="15" width="10" height="20" fill="#000000"/>
-                <rect x="75" y="25" width="10" height="15" fill="#000000"/>
-                <rect x="50" y="50" width="40" height="40" rx="4" fill="#FF5A1F"/>
-                <rect x="20" y="60" width="15" height="20" fill="#000000"/>
-                <rect x="105" y="60" width="15" height="20" fill="#000000"/>
-                <rect x="55" y="105" width="25" height="15" fill="#000000"/>
-                <rect x="95" y="105" width="30" height="20" fill="#000000"/>
-              </svg>
+            <div class="qr-box" style="width:160px;height:160px;background:#fff;padding:6px;border-radius:10px;display:flex;align-items:center;justify-content:center">
+              ${qrSvgHtml || '<span class="mono" style="color:#666">Generating QR...</span>'}
             </div>
             <div style="flex:1">
               <p style="margin:0 0 8px;font-weight:500">Scan with your phone to pair</p>
@@ -80,7 +71,7 @@ export function renderSettingsView() {
           S.pairing.syncSummary
             ? `
           <div style="margin-top:14px;padding:10px 14px;background:var(--s2);border-radius:6px;font-size:13px">
-            Sync complete: ${S.pairing.syncSummary.pushed_count} pushed, ${S.pairing.syncSummary.pulled_count} pulled, ${S.pairing.syncSummary.media_transferred_count} media transferred, ${S.pairing.syncSummary.conflicts_count} conflicts.
+            ${S.pairing.syncSummary.status || `Sync complete: ${S.pairing.syncSummary.pushed_count} pushed, ${S.pairing.syncSummary.pulled_count} pulled, ${S.pairing.syncSummary.media_transferred_count} media transferred, ${S.pairing.syncSummary.conflicts_count} conflicts.`}
           </div>
         `
             : ''
