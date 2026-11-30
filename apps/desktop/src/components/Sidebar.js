@@ -17,13 +17,19 @@ export function renderSidebar() {
   }).join('');
 
   const connStatus = S.phoneConnected
-    ? `<div class="peer-status"><span class="status-dot active"></span>Phone connected</div>`
-    : `<div class="peer-status"><span class="status-dot"></span>Phone offline</div>`;
+    ? `<div class="peer-status"><span class="status-dot active"></span>Phone paired</div>`
+    : `<div class="peer-status"><span class="status-dot"></span>Phone not paired</div>`;
 
   return `
-    <div class="logo">Hashi</div>
+    <div class="logo" style="display:flex;align-items:center;gap:10px">
+      <img src="./src/assets/hashi-icon.svg" alt="" style="width:22px;height:22px;border-radius:5px">
+      <span>Hashi</span>
+    </div>
     ${items}
     <div class="foot">
+      <div class="foot-settings" data-action="sync-now" style="margin-bottom:4px">
+        ${ic('refresh', 16)}${S.pairing?.isSyncing ? 'Syncing...' : 'Share / Sync'}
+      </div>
       <div class="foot-settings" data-t="settings">
         ${ic('gear', 16)}Settings
       </div>
