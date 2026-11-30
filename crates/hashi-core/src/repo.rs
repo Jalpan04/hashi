@@ -1315,8 +1315,14 @@ impl Database {
     }
 
     pub fn create_pairing_bundle(&self, port: u16, role: &str) -> CoreResult<PairingBundle> {
-        let secret = format!("{:x}", sha2::Sha256::digest(format!("{}-{}", self.device_id, now_utc()).as_bytes()));
-        self.set_setting("pairing_secret", &secret)?;
+        let secret = match self.get_setting("pairing_secret")? {
+            Some(existing) if !existing.is_empty() => existing,
+            _ => {
+                let s = format!("{:x}", sha2::Sha256::digest(format!("{}-{}", self.device_id, now_utc()).as_bytes()));
+                self.set_setting("pairing_secret", &s)?;
+                s
+            }
+        };
         self.set_setting("pairing_role", role)?;
 
         // Detect real LAN IPs from all network interfaces

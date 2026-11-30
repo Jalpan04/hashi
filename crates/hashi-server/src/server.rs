@@ -181,6 +181,10 @@ impl LanServer {
 }
 
 fn handle_client(stream: &mut TcpStream, peer: SocketAddr, db: Arc<Mutex<Database>>, apk_dir: &Option<std::path::PathBuf>) {
+    let _ = stream.set_nonblocking(false);
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(15)));
+
     // 1. IP Check: Refuse public networks per Section 5.1
     if !is_private_ip(peer.ip()) {
         send_response(stream, "403 Forbidden", "text/plain", b"Access denied: non-private network", &[]);
@@ -189,8 +193,9 @@ fn handle_client(stream: &mut TcpStream, peer: SocketAddr, db: Arc<Mutex<Databas
 
     let req = match parse_request(stream) {
         Ok(r) => r,
-        Err(_) => {
-            send_response(stream, "400 Bad Request", "text/plain", b"Invalid request", &[]);
+        Err(e) => {
+            eprintln!("parse_request error from {}: {}", peer, e);
+            send_response(stream, "400 Bad Request", "text/plain", format!("Invalid request: {}", e).as_bytes(), &[]);
             return;
         }
     };
