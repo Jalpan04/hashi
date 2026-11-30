@@ -54,7 +54,7 @@ export function renderTodayView(filteredEntries, composerHtml) {
 
   const totalKcal = meals.reduce((a, e) => a + (e.kcal || 0), 0);
   const habitsDone = S.habits.filter((x) => x[1]).length;
-  const streak = 14 + (S.habits.every((x) => x[1]) ? 1 : 0);
+  const streak = S.habits.length > 0 && S.habits.every((x) => x[1]) ? 1 : 0;
 
   const timelineHtml = list.length
     ? list.slice().reverse().map(renderTimelineRow).join('')
@@ -74,11 +74,11 @@ export function renderTodayView(filteredEntries, composerHtml) {
         </div>
         <div class="card">
           <div class="lbl">Steps</div>
-          <div class="big">${isToday ? (S.health?.steps ? S.health.steps.toLocaleString() : '8,420') : '–'}</div>
+          <div class="big">${isToday ? (S.health?.steps ? S.health.steps.toLocaleString() : '–') : '–'}</div>
         </div>
         <div class="card">
           <div class="lbl">Sleep</div>
-          <div class="big">${isToday ? (S.health?.sleepMinutes ? `${Math.floor(S.health.sleepMinutes / 60)}h ${S.health.sleepMinutes % 60}m` : '7h 15m') : '–'}</div>
+          <div class="big">${isToday ? (S.health?.sleepMinutes ? `${Math.floor(S.health.sleepMinutes / 60)}h ${S.health.sleepMinutes % 60}m` : '–') : '–'}</div>
         </div>
         <div class="card">
           <div class="lbl">Habits</div>

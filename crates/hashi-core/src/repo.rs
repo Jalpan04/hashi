@@ -1547,7 +1547,7 @@ impl Database {
                         .as_ref()
                         .map(|b| serde_json::to_string(b).unwrap_or_default());
                     self.conn.execute(
-                        "INSERT INTO ideas (
+                        "INSERT OR REPLACE INTO ideas (
                             id, created_at, updated_at, device_id, dirty, deleted_at, version,
                             tz_offset_minutes, title, raw_text, structured_bullets, tags, status
                         ) VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
@@ -1650,7 +1650,7 @@ impl Database {
                 None => {
                     let items_json = serde_json::to_string(&incoming.food_items)?;
                     self.conn.execute(
-                        "INSERT INTO meals (
+                        "INSERT OR REPLACE INTO meals (
                             id, created_at, updated_at, device_id, dirty, deleted_at, version,
                             captured_at, tz_offset_minutes, meal_type, photo_path, photo_sha256,
                             thumbnail_b64, user_note, manual_calories, food_items, total_kcal,
@@ -1740,7 +1740,7 @@ impl Database {
                         .as_ref()
                         .map(|b| serde_json::to_string(b).unwrap_or_default());
                     self.conn.execute(
-                        "INSERT INTO voice_journal_entries (
+                        "INSERT OR REPLACE INTO voice_journal_entries (
                             id, created_at, updated_at, device_id, dirty, deleted_at, version,
                             recorded_at, tz_offset_minutes, duration_seconds, audio_file_path,
                             audio_sha256, transcript, edited_transcript, summary_bullets, status

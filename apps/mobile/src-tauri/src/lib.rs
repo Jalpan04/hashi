@@ -453,16 +453,37 @@ fn discover_and_sync(state: State<'_, AppState>) -> Result<SyncSummary, String> 
         (s, status.peer_address)
     };
 
-    let target_addr = if let Some(ref addr) = saved_peer_addr {
-        addr.clone()
-    } else if let Ok((ip, beacon)) = hashi_server::discover_peer(1500) {
-        format!("{}:{}", ip, beacon.port)
-    } else {
-        return Err("No peer address saved and no PC server found via auto-discovery".into());
-    };
-
     let db = state.db.lock().map_err(|e| e.to_string())?;
-    hashi_server::perform_full_sync(&target_addr, &secret, &db)
+
+    // 1. Try saved peer address first for instant zero-latency sync
+    if let Some(ref addr) = saved_peer_addr {
+        match hashi_server::perform_full_sync(addr, &secret, &db) {
+            Ok(summary) => return Ok(summary),
+            Err(first_err) => {
+                // 2. Fallback to UDP discovery in case PC's LAN/hotspot IP changed
+                if let Ok((ip, beacon)) = hashi_server::discover_peer(1500) {
+                    let new_addr = format!("{}:{}", ip, beacon.port);
+                    if new_addr != *addr {
+                        if let Ok(summary) = hashi_server::perform_full_sync(&new_addr, &secret, &db) {
+                            let _ = db.set_setting("pairing_peer_address", &new_addr);
+                            return Ok(summary);
+                        }
+                    }
+                }
+                return Err(first_err);
+            }
+        }
+    }
+
+    // 3. No saved address yet: discover via UDP and persist
+    if let Ok((ip, beacon)) = hashi_server::discover_peer(1500) {
+        let new_addr = format!("{}:{}", ip, beacon.port);
+        let summary = hashi_server::perform_full_sync(&new_addr, &secret, &db)?;
+        let _ = db.set_setting("pairing_peer_address", &new_addr);
+        return Ok(summary);
+    }
+
+    Err("No peer address saved and no PC server found via auto-discovery".into())
 }
 
 // --- OTA Update Commands ---

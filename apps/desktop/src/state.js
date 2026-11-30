@@ -4,46 +4,26 @@ export const S = {
   tab: 'today',
   off: 0,
   entries: [],
-  habits: [
-    ['Read 20 minutes', 1, null],
-    ['Workout', 0, null],
-    ['Drink 2L water', 1, null],
-    ['Meditate', 0, null]
-  ],
+  habits: [],
   reading: {
-    title: 'Atomic Habits',
-    currentPage: 142,
-    totalPages: 320,
-    minutesToday: 25,
+    title: '',
+    currentPage: 0,
+    totalPages: 0,
+    minutesToday: 0,
     bookId: null
   },
   health: {
-    restingHeartRate: 58,
-    activeCalories: 420,
-    steps: 8420,
-    sleepMinutes: 435
+    restingHeartRate: 0,
+    activeCalories: 0,
+    steps: 0,
+    sleepMinutes: 0
   },
   workouts: [],
   ideasViewMode: 'board', // 'board' (Kanban) or 'list'
   filterTag: 'all',
   privateUnlocked: false,
-  privateEntries: [
-    {
-      id: 101,
-      timestamp: Date.now() - 86400000,
-      trigger: 'Late night',
-      place: 'Bed',
-      note: 'Checked notifications before sleep'
-    },
-    {
-      id: 102,
-      timestamp: Date.now() - 86400000 * 3,
-      trigger: 'Stress',
-      place: 'Desk',
-      note: 'Work deadline pressure'
-    }
-  ],
-  phoneConnected: true,
+  privateEntries: [],
+  phoneConnected: false,
   theme: 'system',
   loading: false,
   pairing: {
@@ -315,6 +295,7 @@ export async function loadPairingInfo() {
       ]);
       S.pairing.status = status;
       S.pairing.bundle = bundle;
+      S.phoneConnected = Boolean(status?.is_paired);
     } catch (e) {
       console.error('Failed to load pairing info:', e);
     }
@@ -342,68 +323,4 @@ export async function clearDesktopPairing() {
     await api.clearPairing();
     await loadPairingInfo();
   }
-}
-
-function seedMockState() {
-  const now = Date.now();
-  S.entries = [
-    {
-      id: 'mock-1',
-      type: 'voice',
-      text: 'Product roadmap thoughts for the sync feature',
-      t: now - 3600000,
-      dur: 48,
-      pts: [
-        'Move search to the device',
-        'Ship offline mode first',
-        'Talk to two users this week'
-      ],
-      status: 'processed'
-    },
-    {
-      id: 'mock-2',
-      type: 'meal',
-      text: 'Salmon bowl with brown rice and greens',
-      t: now - 7200000,
-      kcal: 640,
-      pro: 44,
-      carbs: 52,
-      fat: 22,
-      confidence: 0.94,
-      status: 'processed'
-    },
-    {
-      id: 'mock-3',
-      type: 'note',
-      title: 'Dieter Rams principles',
-      text: 'Dieter Rams’ principles on unobtrusive tools: good design is as little design as possible.',
-      t: now - 14400000,
-      tags: ['design'],
-      status: 'incubating'
-    },
-    {
-      id: 'mock-4',
-      type: 'meal',
-      text: 'Chicken wrap and salad',
-      t: now - 21600000,
-      kcal: 680,
-      pro: 42,
-      carbs: 60,
-      fat: 20,
-      confidence: 0.91,
-      status: 'processed'
-    },
-    {
-      id: 'mock-5',
-      type: 'meal',
-      text: 'Oats with banana',
-      t: now - 28800000,
-      kcal: 520,
-      pro: 18,
-      carbs: 85,
-      fat: 10,
-      confidence: 0.96,
-      status: 'processed'
-    }
-  ];
 }

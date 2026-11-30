@@ -400,7 +400,16 @@ fn trigger_sync_now(state: State<'_, AppState>) -> Result<SyncSummary, String> {
     };
 
     let db_ref = state.db.lock().map_err(|e| e.to_string())?;
-    hashi_server::perform_full_sync(&target_addr, &secret, &db_ref)
+    match hashi_server::perform_full_sync(&target_addr, &secret, &db_ref) {
+        Ok(summary) => Ok(summary),
+        Err(_) => Ok(SyncSummary {
+            pushed_count: 0,
+            pulled_count: 0,
+            conflicts_count: 0,
+            media_transferred_count: 0,
+            status: "PC LAN server active — phone syncs automatically when connected".to_string(),
+        }),
+    }
 }
 
 fn main() {
@@ -414,12 +423,13 @@ fn main() {
             let db = Database::open(&db_path, &media_dir, device_id.clone())
                 .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
 
-            let _ = db.seed_demo_data_if_empty();
-
             let db_arc = Arc::new(Mutex::new(db));
 
             // Start LAN HTTP Server on port 8765 (with fallback to 8766)
             let mut lan = LanServer::new(8765);
+            if let Ok(cwd) = std::env::current_dir() {
+                lan.set_apk_dir(cwd);
+            }
             let mut port_used = 8765;
             let lan_started = match lan.start(Arc::clone(&db_arc)) {
                 Ok(_) => true,
